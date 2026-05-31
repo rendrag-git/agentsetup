@@ -85,6 +85,16 @@ The `docs/agents/*` files are designed to give Matt Pocock-style engineering age
 
 This is not an official integration with any one tool. It is a repo shape that makes those tools less dependent on chat memory.
 
+See [docs/skill-compatibility.md](docs/skill-compatibility.md).
+
+## Included Skills
+
+This repo includes public, scrubbed versions of the setup skills:
+
+- [skills/new-project/SKILL.md](skills/new-project/SKILL.md)
+- [skills/upgrade-project/SKILL.md](skills/upgrade-project/SKILL.md)
+- [skills/setup-matt-pocock-skills/SKILL.md](skills/setup-matt-pocock-skills/SKILL.md)
+
 ## Templates
 
 Copy these into a repo and fill the placeholders:
