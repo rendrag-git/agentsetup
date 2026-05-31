@@ -1,54 +1,63 @@
-# Project Guidepost
+# Guidepost
 
-This file is the permission-guarded project scope charter. Do not edit it without explicit human approval.
+This file is the permission-guarded project scope charter. Agents must not edit it without explicit user approval.
+
+It is not the live execution tracker. Use Linear, the configured issue tracker, or `GOAL.md` for active gates, blockers, acceptance state, and progress evidence.
 
 ## Project North Star
 
-- Outcome: `NEEDS-USER`
-- Primary users: `NEEDS-USER`
-- Primary value: `NEEDS-USER`
-- Done means: `NEEDS-USER`
+- Outcome: NEEDS-USER
+- Primary users: NEEDS-USER
+- Primary value: NEEDS-USER
+- Done means: NEEDS-USER
 
 ## Scope Boundaries
 
 ### In Scope
 
-- `NEEDS-USER`
+- NEEDS-USER
 
 ### Out Of Scope
 
-- `NEEDS-USER`
+- NEEDS-USER
 
-### Deferred
+### Deferred / Parking Lot
 
-- `NEEDS-USER`
+- NEEDS-USER
 
 ## Non-Negotiables
 
 - Verify before claiming done.
-- Preserve project-specific rules.
-- Keep live work state in the tracker.
-- Do not silently change scope.
+- Preserve user-approved scope boundaries unless the user explicitly changes this file.
 
 ## Locked Decisions
 
-| Date | Decision | Source |
-| --- | --- | --- |
-| `YYYY-MM-DD` | `NEEDS-USER` | `NEEDS-USER` |
+- NEEDS-USER: Record durable project-scope decisions here with date, decision, and source.
 
 ## Relationship To Repo State
 
-- `AGENTS.md`: shared agent behavior.
-- `CLAUDE.md`: Claude Code-specific behavior, if present.
-- `GOAL.md`: goal-loop helper state.
-- `docs/agents/issue-tracker.md`: tracker routing.
-- `docs/agents/triage-labels.md`: issue-state vocabulary.
-- `docs/agents/domain.md`: domain-doc routing.
-- `CONTEXT.md`: domain language, if present.
-- `docs/adr/`: architecture decisions, if present.
-- Linear: live work state.
-- GitHub: code and PR review.
+- Agent conventions: `AGENTS.md`
+- Claude conventions: `CLAUDE.md`
+- Execution tracker: Linear project `<linear-project-name-or-url>`
+- Goal-loop helper: `GOAL.md`
+- Issue tracker routing: `docs/agents/issue-tracker.md`
+- Domain vocabulary: `CONTEXT.md` or `CONTEXT-MAP.md`
+- Architecture decisions: `docs/adr/`
 
 ## Drift Check
 
-After major work, check whether the implementation still matches this guidepost. If it does not, stop and ask for approval before changing scope.
+Agents must check this guidepost after completing a major feature, vertical slice, milestone, or goal-loop acceptance item.
+
+Each drift check should report:
+
+- completed work and evidence
+- alignment with the Project North Star
+- whether scope boundaries, non-goals, constraints, or locked decisions changed
+- tracker or `GOAL.md` updates needed
+- proposed guidepost change, if any
+
+If the completed work implies this file should change, stop and ask for explicit permission before editing it.
+
+## Change Control
+
+Changes to this file require explicit user permission. If an agent believes the guidepost is wrong, stale, or incomplete, it must propose the change and wait.
