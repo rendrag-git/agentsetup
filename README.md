@@ -13,6 +13,7 @@ The core idea is simple: put durable context in the repo, put live work state in
 - `docs/agents/issue-tracker.md` for tracker routing.
 - `docs/agents/triage-labels.md` for issue state vocabulary.
 - `docs/agents/domain.md` for domain docs and ADR routing.
+- `scripts/check_scope_guards.py` and `.github/workflows/scope-guards.yml` for optional mechanical anti-drift checks.
 
 I use Linear as the canonical issue tracker, GitHub as code hosting and PR review, and Codex or Claude as execution agents. You can adapt the same shape to another tracker.
 
@@ -106,6 +107,8 @@ Copy these into a repo and fill the placeholders:
 - [templates/docs/agents/issue-tracker.md](templates/docs/agents/issue-tracker.md)
 - [templates/docs/agents/triage-labels.md](templates/docs/agents/triage-labels.md)
 - [templates/docs/agents/domain.md](templates/docs/agents/domain.md)
+- [templates/scripts/check_scope_guards.py](templates/scripts/check_scope_guards.py)
+- [templates/.github/workflows/scope-guards.yml](templates/.github/workflows/scope-guards.yml)
 
 ## Examples
 

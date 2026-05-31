@@ -1,0 +1,19 @@
+name: scope-guards
+
+# Anti-drift tripwire. Fails the build on a subsystem allocation-budget breach
+# or when offline tooling is imported by the runtime. Configure
+# scripts/check_scope_guards.py (mirror GUIDEPOST.md budgets) to activate; it is
+# a no-op until then. Stdlib-only, no dependencies to install.
+
+on: [push, pull_request]
+
+jobs:
+  guards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Scope guards
+        run: python3 scripts/check_scope_guards.py

@@ -27,6 +27,7 @@ Add or update:
 - `docs/agents/triage-labels.md`
 - `docs/agents/domain.md`
 - the `## Agent skills` block in `AGENTS.md` or `CLAUDE.md`
+- `scripts/check_scope_guards.py` and `.github/workflows/scope-guards.yml` when missing
 
 ## 4. Add Goal And Scope Files
 
@@ -42,5 +43,6 @@ Before calling the upgrade done:
 - Confirm tracker routing.
 - Confirm `GUIDEPOST.md` is created or intentionally unchanged.
 - Confirm `GOAL.md` does not duplicate the live work queue.
+- Confirm scope guards exist and either pass as no-op or reflect the `GUIDEPOST.md` allocation budgets.
 - Confirm GitHub and Linear routing.
 - Run the repo's normal docs or test checks if available.

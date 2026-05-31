@@ -29,6 +29,8 @@ Copy the files from `templates/` into the repo:
 - `docs/agents/issue-tracker.md`
 - `docs/agents/triage-labels.md`
 - `docs/agents/domain.md`
+- `scripts/check_scope_guards.py`
+- `.github/workflows/scope-guards.yml`
 
 ## 4. Fill The Placeholders
 
@@ -54,3 +56,4 @@ Before delegating work:
 - Confirm `AGENTS.md` points to those files.
 - Confirm `GUIDEPOST.md` exists.
 - Confirm `GOAL.md` says Linear is canonical for live work state.
+- Confirm the scope guard script exists and passes as a no-op or configured check.

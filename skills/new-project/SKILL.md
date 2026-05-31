@@ -24,6 +24,8 @@ Create or update:
 - `docs/agents/issue-tracker.md`
 - `docs/agents/triage-labels.md`
 - `docs/agents/domain.md`
+- `scripts/check_scope_guards.py`
+- `.github/workflows/scope-guards.yml`
 
 Use the templates in this repo as the starting point.
 
@@ -36,6 +38,7 @@ Use the templates in this repo as the starting point.
 - Durable scope: `GUIDEPOST.md`.
 - Goal-loop helper state: `GOAL.md`.
 - Skill compatibility files: `docs/agents/*`.
+- Anti-drift scope guards: installed as no-op until configured.
 - Codex cloud: manual environment gate. Record the gate, but do not claim the environment exists unless a human created or confirmed it.
 
 ## Workflow
@@ -112,10 +115,40 @@ Create `GOAL.md` for:
 
 Keep live work state in Linear, not `GOAL.md`.
 
-### 6. Verify
+Install the anti-drift scope guards:
+
+- copy `templates/scripts/check_scope_guards.py` to `scripts/check_scope_guards.py`
+- copy `templates/.github/workflows/scope-guards.yml` to `.github/workflows/scope-guards.yml`
+
+The script ships as a no-op until configured. Once the project has subsystems worth bounding, fill in its `SUBSYSTEM_BUDGETS` and `OFFLINE_TOOLING` to mirror the allocation budgets in `GUIDEPOST.md`. Do not invent budget numbers; leave `NEEDS-USER` in `GUIDEPOST.md` until the operator sets them.
+
+### 6. Set Up Linear
+
+Before claiming setup is complete:
+
+1. Search projects for the repo name.
+2. Create one if missing and approved by the user.
+3. Add explicit routing lines to the Linear project description or project doc: `Repository: <github-owner>/<repo>`, `Codex environment: <codex-environment>`, and `Default branch: main`.
+4. Record the project name and URL/ID in `docs/agents/issue-tracker.md`, `GOAL.md`, and the relationship section of `GUIDEPOST.md`.
+
+For first-time setup, create a starter issue only if the user asks or the repo has a concrete initial goal. Otherwise leave Linear with the project shell and no invented work.
+
+### 7. Codex Delegation In Linear
+
+When creating implementation issues for Codex, use vertical slices. Delegate only after the issue has clear acceptance criteria, blockers, and verification commands.
+
+Every Codex-ready issue must include `Repo: <github-owner>/<repo>`. When tagging Codex, use `@Codex work on this in <github-owner>/<repo>.`
+
+If you provide a `/goal` command after setup, keep it stable and free of Linear issue numbers, issue URLs, PR numbers, and ticket IDs. Record mutable identifiers in Linear, `GOAL.md`, or `docs/agents/issue-tracker.md`.
+
+## Verification
 
 Before reporting done:
 
+- Run `find docs/agents -maxdepth 1 -type f | sort`.
+- Run checks for `## Agent skills`, `## Goal-Loop Conventions`, and `## Project Guidepost`.
+- Run `test -f GUIDEPOST.md`.
+- Run `test -f scripts/check_scope_guards.py && python3 scripts/check_scope_guards.py`.
 - Confirm `docs/agents/*` exists.
 - Confirm `AGENTS.md` includes `## Agent skills`.
 - Confirm `GOAL.md` says the tracker is canonical for live work state.

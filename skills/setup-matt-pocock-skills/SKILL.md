@@ -1,118 +1,124 @@
 ---
 name: setup-matt-pocock-skills
-description: "Add repo-local context files for Matt Pocock-style engineering skills."
+description: "Add repo-local Agent skills context to AGENTS.md/CLAUDE.md and docs/agents, including issue tracker, triage labels, and domain docs. Use before to-issues, to-prd, triage, diagnose, tdd, improve-codebase-architecture, or zoom-out when repo context is missing."
+disable-model-invocation: true
 ---
 
-# Setup Matt Pocock-Style Skills
+# Setup Matt Pocock's Skills
 
-Add the repo-local context files that engineering skills need before they can work safely.
+Scaffold the per-repo configuration that the engineering skills assume:
 
-This is the compatibility layer used by `new-project` and `upgrade-project`.
+- **Issue tracker** - where issues live (GitHub by default; local markdown is also supported out of the box)
+- **Triage labels** - the strings used for the five canonical triage roles
+- **Domain docs** - where `CONTEXT.md` and ADRs live, and the consumer rules for reading them
 
-## Outputs
+This is a prompt-driven skill, not a deterministic script. Explore, present what you found, confirm with the user, then write.
 
-Create or update:
-
-- `docs/agents/issue-tracker.md`
-- `docs/agents/triage-labels.md`
-- `docs/agents/domain.md`
-- an `## Agent skills` block in `AGENTS.md` or `CLAUDE.md`
-
-## Why This Exists
-
-Skills like `to-prd`, `to-issues`, `triage`, `diagnose`, `tdd`, and architecture review need to know:
-
-- where issues and PRDs live
-- what labels or states mean
-- where domain language lives
-- where ADRs live
-- whether the repo has one context or many
-
-Without these files, agents either ask repetitive setup questions or infer the wrong workflow.
-
-## Workflow
+## Process
 
 ### 1. Explore
 
-Read:
+Look at the current repo to understand its starting state. Read whatever exists; don't assume:
 
-- `git remote -v`
-- `AGENTS.md`
-- `CLAUDE.md`
-- `GUIDEPOST.md`
-- `CONTEXT.md`
-- `CONTEXT-MAP.md`
-- `docs/adr/`
-- `docs/agents/`
+- `git remote -v` and `.git/config` - is this a GitHub repo? Which one?
+- `AGENTS.md` and `CLAUDE.md` at the repo root - does either exist? Is there already an `## Agent skills` section in either?
+- `GUIDEPOST.md` - if present, it is the permission-guarded project scope charter; do not edit it without explicit user approval
+- `CONTEXT.md` and `CONTEXT-MAP.md` at the repo root
+- `docs/adr/` and any `src/*/docs/adr/` directories
+- `docs/agents/` - does this skill's prior output already exist?
+- `.scratch/` - sign that a local-markdown issue tracker convention is already in use
 
-Do not assume the tracker or domain layout.
+### 2. Present findings and ask
 
-### 2. Choose The Tracker
+Summarise what's present and what's missing. Then walk the user through the three decisions **one at a time** - present a section, get the user's answer, then move to the next. Don't dump all three at once.
 
-Record the actual tracker in `docs/agents/issue-tracker.md`.
+Assume the user does not know what these terms mean. Each section starts with a short explainer (what it is, why these skills need it, what changes if they pick differently). Then show the choices and the default.
 
-Common choices:
+**Section A - Issue tracker.**
 
-- Linear
-- GitHub Issues
-- GitLab Issues
-- local markdown
-- another tracker with written instructions
+> Explainer: The "issue tracker" is where issues live for this repo. Skills like `to-issues`, `triage`, `to-prd`, and `qa` read from and write to it - they need to know whether to call `gh issue create`, write a markdown file under `.scratch/`, or follow some other workflow you describe. Pick the place you actually track work for this repo.
 
-For this setup pattern, Linear is the default because it owns live work state.
+Default posture: these skills were designed for GitHub. If a `git remote` points at GitHub, propose that. If a `git remote` points at GitLab (`gitlab.com` or a self-hosted host), propose GitLab. Otherwise (or if the user prefers), offer:
 
-### 3. Choose Triage Vocabulary
+- **GitHub** - issues live in the repo's GitHub Issues (uses the `gh` CLI)
+- **GitLab** - issues live in the repo's GitLab Issues (uses the [`glab`](https://gitlab.com/gitlab-org/cli) CLI)
+- **Local markdown** - issues live as files under `.scratch/<feature>/` in this repo (good for solo projects or repos without a remote)
+- **Other** (Jira, Linear, etc.) - ask the user to describe the workflow in one paragraph; the skill will record it as freeform prose
 
-Record the five state roles in `docs/agents/triage-labels.md`:
+**Section B - Triage label vocabulary.**
 
-- `needs-triage`
-- `needs-info`
-- `ready-for-agent`
-- `ready-for-human`
-- `wontfix`
+> Explainer: When the `triage` skill processes an incoming issue, it moves it through a state machine - needs evaluation, waiting on reporter, ready for an AFK agent to pick up, ready for a human, or won't fix. To do that, it needs to apply labels (or the equivalent in your issue tracker) that match strings *you've actually configured*. If your repo already uses different label names (e.g. `bug:triage` instead of `needs-triage`), map them here so the skill applies the right ones instead of creating duplicates.
 
-If the tracker uses different label names, map the canonical role to the actual label.
+The five canonical roles:
 
-### 4. Choose Domain-Doc Layout
+- `needs-triage` - maintainer needs to evaluate
+- `needs-info` - waiting on reporter
+- `ready-for-agent` - fully specified, AFK-ready (an agent can pick it up with no human context)
+- `ready-for-human` - needs human implementation
+- `wontfix` - will not be actioned
 
-Record the domain-doc layout in `docs/agents/domain.md`.
+Default: each role's string equals its name. Ask the user if they want to override any. If their issue tracker has no existing labels, the defaults are fine.
 
-Use single-context by default:
+**Section C - Domain docs.**
 
-- `CONTEXT.md`
-- `docs/adr/`
+> Explainer: Some skills (`improve-codebase-architecture`, `diagnose`, `tdd`) read a `CONTEXT.md` file to learn the project's domain language, and `docs/adr/` for past architectural decisions. They need to know whether the repo has one global context or multiple (e.g. a monorepo with separate frontend/backend contexts) so they look in the right place.
 
-Use multi-context when the repo has `CONTEXT-MAP.md` or multiple product/code contexts.
+Confirm the layout:
 
-### 5. Add The Agent Skills Block
+- **Single-context** - one `CONTEXT.md` + `docs/adr/` at the repo root. Most repos are this.
+- **Multi-context** - `CONTEXT-MAP.md` at the root pointing to per-context `CONTEXT.md` files (typically a monorepo).
 
-Add this block to `AGENTS.md` or `CLAUDE.md`:
+### 3. Confirm and edit
+
+Show the user a draft of:
+
+- The `## Agent skills` block to add to whichever of `CLAUDE.md` / `AGENTS.md` is being edited (see step 4 for selection rules)
+- The contents of `docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`, `docs/agents/domain.md`
+
+Let them edit before writing.
+
+### 4. Write
+
+**Pick the file to edit:**
+
+- If `CLAUDE.md` exists, edit it.
+- Else if `AGENTS.md` exists, edit it.
+- If neither exists, ask the user which one to create - don't pick for them.
+
+Never create `AGENTS.md` when `CLAUDE.md` already exists (or vice versa) - always edit the one that's already there.
+
+If an `## Agent skills` block already exists in the chosen file, update its contents in-place rather than appending a duplicate. Don't overwrite user edits to the surrounding sections.
+
+The block:
 
 ```markdown
 ## Agent skills
 
 ### Issue tracker
 
-Issues are tracked in `<tracker>`. See `docs/agents/issue-tracker.md`.
+[one-line summary of where issues are tracked]. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
-Use the configured issue-state vocabulary. See `docs/agents/triage-labels.md`.
+[one-line summary of the label vocabulary]. See `docs/agents/triage-labels.md`.
 
 ### Domain docs
 
-Use the configured domain-doc layout. See `docs/agents/domain.md`.
+[one-line summary of layout - "single-context" or "multi-context"]. See `docs/agents/domain.md`.
 ```
 
-If a block already exists, update it in place.
+Then write the three docs files using the seed templates in this skill folder as a starting point:
 
-## Verification
+- [issue-tracker-github.md](./issue-tracker-github.md) - GitHub issue tracker
+- [issue-tracker-gitlab.md](./issue-tracker-gitlab.md) - GitLab issue tracker
+- [issue-tracker-local.md](./issue-tracker-local.md) - local-markdown issue tracker
+- [triage-labels.md](./triage-labels.md) - label mapping
+- [domain.md](./domain.md) - domain doc consumer rules + layout
 
-Before reporting done:
+For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch using the user's description.
 
-- Confirm all three `docs/agents/*` files exist.
-- Confirm `AGENTS.md` or `CLAUDE.md` contains `## Agent skills`.
-- Confirm tracker wording matches the actual workflow.
-- Confirm domain-doc routing matches the repo layout.
-- Run `git diff --check`.
-- Review the final diff.
+If this setup changes issue tracker or domain-doc routing and `GUIDEPOST.md` exists, check whether its relationship section now conflicts with `docs/agents/*`. Do not edit `GUIDEPOST.md` unless the user explicitly approves the guidepost change; otherwise report the proposed update.
+
+### 5. Done
+
+Tell the user the setup is complete and which engineering skills will now read from these files. Mention they can edit `docs/agents/*.md` directly later - re-running this skill is only necessary if they want to switch issue trackers or restart from scratch. If `GUIDEPOST.md` exists, mention any guidepost relationship update that still needs approval.
